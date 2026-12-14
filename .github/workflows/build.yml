@@ -1,0 +1,37 @@
+name: Build Qt Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main", "master"]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.7.2"
+          host: "windows"
+          target: "desktop"
+          arch: "win64_mingw"
+
+      - name: Build Release
+        run: |
+          cmake -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j 4
+
+      - name: Deploy Qt dependencies
+        run: |
+          mkdir deploy
+          copy build\SoftProjector.exe deploy\
+          windeployqt.exe --release deploy\SoftProjector.exe
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build
+          path: deploy/
