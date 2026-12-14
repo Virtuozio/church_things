@@ -402,13 +402,29 @@ Stanza Song::getStanza(int current)
     stanza.endingFont = endingFont;
 
     QStringList lines_list = song_list.at(current).split("\n");
-    if(isStanzaTitle(lines_list.at(0)))
+    if (!lines_list.isEmpty() && isStanzaTitle(lines_list.at(0)))
     {
         stanza.stanzaTitle = lines_list.at(0);
         lines_list.removeFirst();
     }
 
     stanza.stanza = lines_list.join("\n").trimmed();
+
+    // Отримання першого рядка наступного слайду, якщо поточний не останній
+    if (!stanza.isLast)
+    {
+        QStringList next_lines_list = song_list.at(current + 1).split("\n");
+        if (!next_lines_list.isEmpty() && isStanzaTitle(next_lines_list.at(0)))
+        {
+            next_lines_list.removeFirst();
+        }
+
+        if (!next_lines_list.isEmpty())
+        {
+            stanza.nextLine = next_lines_list.at(0).trimmed(); // заміни nextLine на потрібне поле структури Stanza
+        }
+    }
+
     return stanza;
 }
 
