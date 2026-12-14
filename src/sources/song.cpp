@@ -410,10 +410,10 @@ Stanza Song::getStanza(int current)
 
     stanza.stanza = lines_list.join("\n").trimmed();
 
-    // Отримання першого рядка наступного слайду, якщо поточний не останній
+    stanza.nextLine.clear();
     if (!stanza.isLast)
     {
-        QStringList next_lines_list = song_list.at(current + 1).split("\n");
+        QStringList next_lines_list = song_list.at(current + 1).split("\n", Qt::SkipEmptyParts);
         if (!next_lines_list.isEmpty() && isStanzaTitle(next_lines_list.at(0)))
         {
             next_lines_list.removeFirst();
@@ -421,7 +421,7 @@ Stanza Song::getStanza(int current)
 
         if (!next_lines_list.isEmpty())
         {
-            stanza.nextLine = next_lines_list.at(0).trimmed(); // заміни nextLine на потрібне поле структури Stanza
+            stanza.nextLine = next_lines_list.at(0).trimmed();
         }
     }
 

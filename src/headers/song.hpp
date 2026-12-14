@@ -37,6 +37,7 @@ class Stanza
 public:
     int number;
     QString stanza;
+    QString nextLine;
     QString stanzaTitle;
     QString wordsBy;
     QString musicBy;
