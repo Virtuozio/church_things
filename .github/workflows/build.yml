@@ -11,25 +11,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Qt & MinGW
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install Qt
         uses: jurplel/install-qt-action@v4
         with:
           version: "6.7.2"
           host: "windows"
           target: "desktop"
-          arch: "win64_mingw"
+          arch: "win64_msvc2022_64"
           modules: "qtmultimedia"
 
       - name: Build Release
         run: |
-          cmake -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXE_LINKER_FLAGS="-Wl,--allow-multiple-definition"
-          cmake --build build -j 4
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --config Release -j 4
 
       - name: Deploy Qt dependencies
         run: |
           mkdir deploy
-          copy build\SoftProjector.exe deploy\
-          windeployqt.exe --release deploy\SoftProjector.exe
+          copy build\Release\SoftProjector.exe deploy\
+          windeployqt.exe --release --qmldir src deploy\SoftProjector.exe
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
